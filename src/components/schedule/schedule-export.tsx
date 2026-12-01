@@ -77,7 +77,7 @@ export function ScheduleExport({ courses, className }: ScheduleExportProps) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "Jadwal Kuliah - EduFlow AI",
+          title: "Jadwal Kuliah - EduFlow",
           text: `Jadwal kuliah saya (${courses.length} mata kuliah)`,
           url: window.location.href,
         });

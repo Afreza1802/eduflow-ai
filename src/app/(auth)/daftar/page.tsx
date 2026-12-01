@@ -209,7 +209,7 @@ export default function DaftarPage() {
       if (!data.needsConfirmation && data.user) {
         setUser(data.user);
         toast.success("Akun berhasil dibuat!", {
-          description: "Selamat datang di EduFlow AI (Pengguna Biasa).",
+          description: "Selamat datang di EduFlow (Pengguna Biasa).",
         });
         router.push("/dashboard");
         router.refresh();
@@ -278,7 +278,7 @@ export default function DaftarPage() {
           Buat Akun Baru
         </CardTitle>
         <CardDescription>
-          Mulai atur jadwal kuliah dan belajar lebih cerdas bersama EduFlow AI.
+          Mulai atur jadwal kuliah dan belajar lebih cerdas bersama EduFlow.
         </CardDescription>
       </CardHeader>
 

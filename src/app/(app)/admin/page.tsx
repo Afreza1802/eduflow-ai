@@ -126,7 +126,7 @@ export default function AdminPage() {
             <Badge variant="primary">Admin</Badge>
           </div>
           <p className="text-xs text-muted-foreground sm:text-sm">
-            Kelola akun pengguna, hak akses, dan pantau status sistem EduFlow AI.
+            Kelola akun pengguna, hak akses, dan pantau status sistem EduFlow.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={fetchUsers} disabled={loading}>

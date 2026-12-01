@@ -140,7 +140,7 @@ export default function PengingatPage() {
       toast.success("Notifikasi push diaktifkan!");
 
       // Show test notification
-      new Notification("EduFlow AI", {
+      new Notification("EduFlow", {
         body: "Notifikasi push berhasil diaktifkan! 🎓",
         icon: "/favicon.ico",
       });
@@ -330,7 +330,7 @@ export default function PengingatPage() {
               <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800 dark:bg-amber-950/30">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
                 <p className="text-sm text-amber-800 dark:text-amber-300">
-                  <strong>Penting:</strong> EduFlow AI hanya mengingatkan Anda
+                  <strong>Penting:</strong> EduFlow hanya mengingatkan Anda
                   untuk melakukan absensi. Aplikasi ini{" "}
                   <strong>tidak</strong> melakukan absensi otomatis ke LMS.
                 </p>

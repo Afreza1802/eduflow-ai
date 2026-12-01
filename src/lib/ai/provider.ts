@@ -197,7 +197,7 @@ function getOpenAICompatEndpoint(provider: AIProvider): {
       defaultModel: "google/gemini-2.0-flash-001",
       extraHeaders: {
         "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-        "X-Title": "EduFlow AI",
+        "X-Title": "EduFlow",
       },
     };
   }

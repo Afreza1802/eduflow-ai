@@ -71,7 +71,7 @@ function AppWorkspacePreview() {
           <span className="h-2.5 w-2.5 rounded-full bg-border" />
         </div>
         <span className="text-[11px] font-medium text-muted-foreground">
-          EduFlow AI — Workspace Mahasiswa
+          EduFlow — Workspace Mahasiswa
         </span>
         <span className="rounded bg-primary-soft px-1.5 py-0.5 text-[10px] font-medium text-primary">
           Semester Ganjil

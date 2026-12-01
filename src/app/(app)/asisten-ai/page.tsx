@@ -568,7 +568,7 @@ export default function AsistenAIPage() {
                       </div>
                       <div className="text-center">
                         <h3 className="text-base font-semibold text-foreground">
-                          Asisten Belajar EduFlow AI
+                          Asisten Belajar EduFlow
                         </h3>
                         <p className="mt-1 max-w-md text-xs text-muted-foreground sm:text-sm">
                           Tanyakan konsep kuliah, unggah materi untuk konteks dokumen, atau gunakan mode Socratic agar belajar lebih efektif.

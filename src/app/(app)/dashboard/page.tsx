@@ -310,7 +310,7 @@ export default function DashboardPage() {
               <div className="space-y-1">
                 <Badge variant="primary">Mulai Cepat</Badge>
                 <CardTitle className="pt-1 text-lg">
-                  Selamat datang di EduFlow AI!
+                  Selamat datang di EduFlow!
                 </CardTitle>
                 <CardDescription>
                   Workspace kamu masih kosong. Bangun jadwal kuliah dan materi
@@ -410,7 +410,7 @@ export default function DashboardPage() {
               <CardContent className="p-6">
                 <EmptyState
                   icon={CalendarClock}
-                  title="Selamat datang di EduFlow AI!"
+                  title="Selamat datang di EduFlow!"
                   description="Workspace kamu masih kosong. Mulai dengan menambahkan jadwal atau mengunggah jadwal dari LMS."
                   action={{
                     label: "Upload Jadwal",

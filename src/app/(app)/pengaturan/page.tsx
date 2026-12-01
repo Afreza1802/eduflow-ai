@@ -377,7 +377,7 @@ export default function PengaturanPage() {
                 Notifikasi Dalam Aplikasi
               </p>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Tampilkan lencana dan pemberitahuan langsung di EduFlow AI
+                Tampilkan lencana dan pemberitahuan langsung di EduFlow
               </p>
             </div>
             <Switch

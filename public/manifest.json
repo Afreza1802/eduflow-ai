@@ -1,6 +1,6 @@
 {
-  "name": "EduFlow AI - Asisten Produktivitas Mahasiswa",
-  "short_name": "EduFlow AI",
+  "name": "EduFlow - Asisten Produktivitas Mahasiswa",
+  "short_name": "EduFlow",
   "description": "Platform produktivitas dan pembelajaran cerdas untuk mahasiswa: jadwal kuliah AI, pengingat absensi otomatis, dan asisten belajar pribadi.",
   "start_url": "/dashboard",
   "display": "standalone",

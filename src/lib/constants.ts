@@ -18,7 +18,7 @@ import type {
 // Informasi Aplikasi
 // ============================================================================
 
-export const APP_NAME = "EduFlow AI";
+export const APP_NAME = "EduFlow";
 export const APP_VERSION = "0.1.0";
 export const APP_DESCRIPTION =
   "Platform produktivitas mahasiswa berbasis AI untuk mengatur jadwal kuliah, mengelola materi belajar, pengingat cerdas, dan memantau progres akademik.";

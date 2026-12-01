@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Build the system prompt
-    let systemPrompt = `Kamu adalah EduFlow AI, asisten belajar pribadi untuk mahasiswa Indonesia.
+    let systemPrompt = `Kamu adalah EduFlow, asisten belajar pribadi untuk mahasiswa Indonesia.
 
 PERANMU:
 - Membantu mahasiswa MEMAHAMI materi, bukan sekadar memberikan jawaban.

@@ -102,8 +102,8 @@ export default function MasukPage() {
       toast.success("Berhasil masuk!", {
         description:
           data.user?.role === "admin"
-            ? "Selamat datang, Administrator EduFlow AI."
-            : "Selamat datang kembali di EduFlow AI.",
+            ? "Selamat datang, Administrator EduFlow."
+            : "Selamat datang kembali di EduFlow.",
       });
 
       const params = new URLSearchParams(window.location.search);
