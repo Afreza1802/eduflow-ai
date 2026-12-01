@@ -1,0 +1,534 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   EduFlow AI — Global Design System Tokens (Light & Dark Mode)
+   Inspired by Linear, Notion, Raycast, Google Calendar, Things 3
+   ============================================================================ */
+
+:root {
+  /* Surfaces & Text */
+  --background: #fafafb;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Primary: Deep Navy & Professional Blue */
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eff6ff;
+
+  /* Secondary: Muted Teal (positive states & completed activities) */
+  --secondary: #0d9488;
+  --secondary-hover: #0f766e;
+  --secondary-foreground: #ffffff;
+  --secondary-soft: #f0fdfa;
+
+  /* AI Accent: Restrained Violet (AI-related elements only) */
+  --ai: #6d28d9;
+  --ai-hover: #5b21b6;
+  --ai-foreground: #ffffff;
+  --ai-soft: #f5f3ff;
+
+  /* Accent (neutral-warm highlight) */
+  --accent: #f1f5f9;
+  --accent-hover: #e2e8f0;
+  --accent-foreground: #0f172a;
+  --accent-soft: #f8fafc;
+
+  /* Neutrals & Borders */
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #1d4ed8;
+
+  /* Semantic Colors */
+  --success: #0d9488;
+  --success-foreground: #ffffff;
+  --success-soft: #f0fdfa;
+
+  --warning: #d97706;
+  --warning-foreground: #ffffff;
+  --warning-soft: #fffbeb;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fef2f2;
+
+  --info: #0284c7;
+  --info-foreground: #ffffff;
+  --info-soft: #f0f9ff;
+
+  /* Subtle Elevation & Surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.7);
+  --glass-bg-strong: rgba(255, 255, 255, 0.96);
+  --glass-border: #e2e8f0;
+  --glass-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+
+  /* Scrollbar */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
+
+  /* Typography Scale (Restrained, Productivity-focused) */
+  --text-display-size: clamp(1.875rem, 2.75vw, 2.5rem);
+  --text-display-leading: 1.15;
+  --text-h1-size: clamp(1.375rem, 1.8vw, 1.625rem);
+  --text-h1-leading: 1.25;
+  --text-h2-size: 1.125rem;
+  --text-h2-leading: 1.3;
+  --text-h3-size: 1rem;
+  --text-h3-leading: 1.4;
+  --text-h4-size: 0.9375rem;
+  --text-h4-leading: 1.4;
+  --text-body-size: 0.875rem;
+  --text-body-leading: 1.55;
+  --text-caption-size: 0.75rem;
+  --text-caption-leading: 1.45;
+  --text-overline-size: 0.6875rem;
+  --text-overline-leading: 1.3;
+
+  /* Radius & Transitions */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --transition-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-base: 200ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-slow: 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  /* Deep Charcoal & Navy Surfaces (never pure black) */
+  --background: #0b0f17;
+  --foreground: #f1f5f9;
+  --surface: #111827;
+  --surface-elevated: #1a2234;
+  --card: #111827;
+  --card-foreground: #f1f5f9;
+  --popover: #161f30;
+  --popover-foreground: #f1f5f9;
+
+  /* Primary: Professional Blue */
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgba(59, 130, 246, 0.14);
+
+  /* Secondary: Muted Teal */
+  --secondary: #14b8a6;
+  --secondary-hover: #2dd4bf;
+  --secondary-foreground: #042f2e;
+  --secondary-soft: rgba(20, 184, 166, 0.14);
+
+  /* AI Accent: Restrained Violet */
+  --ai: #8b5cf6;
+  --ai-hover: #a78bfa;
+  --ai-foreground: #ffffff;
+  --ai-soft: rgba(139, 92, 246, 0.14);
+
+  /* Accent */
+  --accent: #1e293b;
+  --accent-hover: #334155;
+  --accent-foreground: #f1f5f9;
+  --accent-soft: #1e293b;
+
+  /* Neutrals & Subtle Borders */
+  --muted: #1a2234;
+  --muted-foreground: #94a3b8;
+  --border: #1f2937;
+  --input: #334155;
+  --ring: #3b82f6;
+
+  /* Semantic Colors */
+  --success: #2dd4bf;
+  --success-foreground: #042f2e;
+  --success-soft: rgba(45, 212, 191, 0.14);
+
+  --warning: #fbbf24;
+  --warning-foreground: #451a03;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+
+  --destructive: #f87171;
+  --destructive-foreground: #450a0a;
+  --destructive-soft: rgba(248, 113, 113, 0.14);
+
+  --info: #38bdf8;
+  --info-foreground: #082f49;
+  --info-soft: rgba(56, 189, 248, 0.14);
+
+  /* Subtle Elevation */
+  --glass-bg: rgba(17, 24, 39, 0.85);
+  --glass-bg-subtle: rgba(17, 24, 39, 0.65);
+  --glass-bg-strong: rgba(17, 24, 39, 0.96);
+  --glass-border: #1f2937;
+  --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+
+  /* Scrollbar */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #334155;
+  --scrollbar-thumb-hover: #475569;
+}
+
+/* ============================================================================
+   Tailwind CSS 4 Theme Mapping
+   ============================================================================ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-soft: var(--secondary-soft);
+
+  --color-ai: var(--ai);
+  --color-ai-hover: var(--ai-hover);
+  --color-ai-foreground: var(--ai-foreground);
+  --color-ai-soft: var(--ai-soft);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --animate-fade-in: fadeIn var(--transition-base) both;
+  --animate-slide-up: slideUp var(--transition-slow) both;
+  --animate-slide-down: slideDown var(--transition-slow) both;
+  --animate-scale-in: scaleIn var(--transition-base) both;
+  --animate-pulse-soft: pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ============================================================================
+   Base Styles
+   ============================================================================ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+    transition:
+      background-color var(--transition-base),
+      color var(--transition-base);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--foreground);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ============================================================================
+   Scrollbar
+   ============================================================================ */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* ============================================================================
+   Animations
+   ============================================================================ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* ============================================================================
+   Typography & Surface Utilities
+   ============================================================================ */
+
+@layer utilities {
+  .text-display {
+    font-size: var(--text-display-size);
+    line-height: var(--text-display-leading);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .text-h1 {
+    font-size: var(--text-h1-size);
+    line-height: var(--text-h1-leading);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .text-h2 {
+    font-size: var(--text-h2-size);
+    line-height: var(--text-h2-leading);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .text-h3 {
+    font-size: var(--text-h3-size);
+    line-height: var(--text-h3-leading);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .text-h4 {
+    font-size: var(--text-h4-size);
+    line-height: var(--text-h4-leading);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .text-body {
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+    font-weight: 400;
+  }
+
+  .text-caption {
+    font-size: var(--text-caption-size);
+    line-height: var(--text-caption-leading);
+    color: var(--muted-foreground);
+  }
+
+  .text-overline {
+    font-size: var(--text-overline-size);
+    line-height: var(--text-overline-leading);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .transition-smooth {
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .transition-smooth-slow {
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+    transition-duration: 280ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn var(--transition-base) both;
+  }
+
+  .animate-slideUp {
+    animation: slideUp var(--transition-slow) both;
+  }
+
+  .animate-slideDown {
+    animation: slideDown var(--transition-slow) both;
+  }
+
+  .animate-scaleIn {
+    animation: scaleIn var(--transition-base) both;
+  }
+
+  .animate-pulseSoft {
+    animation: pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* Restrained surface cards replacing flashy glassmorphism */
+  .glass {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+  }
+
+  .glass-subtle {
+    background-color: var(--glass-bg-subtle);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+  }
+
+  .glass-strong {
+    background-color: var(--glass-bg-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+  }
+
+  .glass-card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--glass-shadow);
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .glass-card:hover {
+    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

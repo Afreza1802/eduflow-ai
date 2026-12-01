@@ -1,0 +1,35 @@
+{
+  "name": "EduFlow AI - Asisten Produktivitas Mahasiswa",
+  "short_name": "EduFlow AI",
+  "description": "Platform produktivitas dan pembelajaran cerdas untuk mahasiswa: jadwal kuliah AI, pengingat absensi otomatis, dan asisten belajar pribadi.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Jadwal Kuliah",
+      "short_name": "Jadwal",
+      "url": "/jadwal"
+    },
+    {
+      "name": "Asisten AI",
+      "short_name": "Asisten AI",
+      "url": "/asisten-ai"
+    },
+    {
+      "name": "Pengingat",
+      "short_name": "Pengingat",
+      "url": "/pengingat"
+    }
+  ]
+}
