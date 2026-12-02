@@ -87,13 +87,13 @@ export default function PengaturanPage() {
   const resetAppState = useAppStore((state) => state.resetAppState);
 
   const [fullName, setFullName] = React.useState(
-    profile?.fullName || user?.fullName || "Mahasiswa"
+    profile?.fullName || user?.fullName || ""
   );
   const [university, setUniversity] = React.useState(
-    profile?.university || "Universitas Indonesia"
+    profile?.university || ""
   );
   const [major, setMajor] = React.useState(
-    profile?.major || "Teknik Informatika"
+    profile?.major || ""
   );
 
   const [notifInApp, setNotifInApp] = React.useState(true);

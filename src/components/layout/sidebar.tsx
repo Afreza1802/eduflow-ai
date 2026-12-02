@@ -18,6 +18,7 @@ import { toast } from "sonner";
 
 import { cn, getInitials } from "@/lib/utils";
 import { APP_NAME, NAVIGATION_ITEMS } from "@/lib/constants";
+import { performLogout } from "@/lib/logout-client";
 import { useMounted } from "@/hooks/use-mounted";
 import { useAppStore } from "@/stores/app-store";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -48,7 +49,6 @@ export function Sidebar() {
   const unreadCount = useAppStore((state) => state.unreadCount);
   const user = useAppStore((state) => state.user);
   const profile = useAppStore((state) => state.profile);
-  const clearAuth = useAppStore((state) => state.clearAuth);
 
   const collapsed = mounted ? sidebarCollapsed : false;
   const displayName =
@@ -57,10 +57,7 @@ export function Sidebar() {
   const avatarUrl = profile?.avatarUrl || user?.avatarUrl || undefined;
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    clearAuth();
-    toast.success("Berhasil keluar dari akun.");
-    router.push("/masuk");
+    await performLogout();
   };
 
   return (

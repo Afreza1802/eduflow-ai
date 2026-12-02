@@ -18,6 +18,7 @@ import { toast } from "sonner";
 
 import { cn, getInitials } from "@/lib/utils";
 import { APP_NAME, NAVIGATION_ITEMS } from "@/lib/constants";
+import { performLogout } from "@/lib/logout-client";
 import { useMounted } from "@/hooks/use-mounted";
 import { useAppStore } from "@/stores/app-store";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -72,7 +73,6 @@ export function Header() {
   const user = useAppStore((state) => state.user);
   const profile = useAppStore((state) => state.profile);
   const setMode = useAppStore((state) => state.setMode);
-  const clearAuth = useAppStore((state) => state.clearAuth);
 
   const { title, description } = resolvePageMeta(pathname);
   const isDark = mounted && resolvedTheme === "dark";
@@ -95,10 +95,7 @@ export function Header() {
   };
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    clearAuth();
-    toast.success("Berhasil keluar dari akun.");
-    router.push("/masuk");
+    await performLogout();
   };
 
   return (

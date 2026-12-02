@@ -8,6 +8,7 @@ const PROTECTED_ROUTES = [
   "/pengingat",
   "/progres",
   "/pengaturan",
+  "/admin",
 ];
 
 const AUTH_ROUTES = ["/masuk", "/daftar"];
