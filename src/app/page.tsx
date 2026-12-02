@@ -34,7 +34,11 @@ const HIGHLIGHTS = [
 
 function LandingContent() {
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
+    <div className="dark relative flex min-h-screen flex-col overflow-hidden bg-[#060913] text-slate-100">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_center,_rgba(13,21,40,0.92)_0%,_rgba(6,9,19,1)_75%)]"
+      />
       <InteractiveParticles />
 
       {/* Minimal Header */}
