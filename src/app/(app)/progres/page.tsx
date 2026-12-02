@@ -59,9 +59,12 @@ export default function ProgresPage() {
   >([]);
 
   React.useEffect(() => {
-    setCourses(loadUserCourses(userId));
-    setStats(loadUserStudyStats(userId));
-    setWeekDates(getRecentWeekDates());
+    const timer = setTimeout(() => {
+      setCourses(loadUserCourses(userId));
+      setStats(loadUserStudyStats(userId));
+      setWeekDates(getRecentWeekDates());
+    }, 0);
+    return () => clearTimeout(timer);
   }, [userId]);
 
   const totalMinutes = stats?.totalStudyMinutes ?? 0;

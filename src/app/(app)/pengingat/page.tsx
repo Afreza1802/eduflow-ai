@@ -67,30 +67,31 @@ export default function PengingatPage() {
   const [now, setNow] = React.useState<Date | null>(null);
 
   React.useEffect(() => {
-    setNow(new Date());
-    setCourses(loadUserCourses(userId));
-    const saved = loadUserReminders(userId);
-    setReminders(saved);
+    const timer = setTimeout(() => {
+      setNow(new Date());
+      const loadedCourses = loadUserCourses(userId);
+      const saved = loadUserReminders(userId);
+      setCourses(loadedCourses);
+      if (loadedCourses.length > 0 && saved.length === 0) {
+        const autoReminders: ReminderConfig[] = loadedCourses.map((c) => ({
+          id: generateId("rem"),
+          courseId: c.tempId,
+          courseName: c.name,
+          dayOfWeek: c.dayOfWeek,
+          startTime: c.startTime,
+          room: c.room,
+          minutesBefore: [15, 5],
+          isActive: true,
+          attendanceReminder: true,
+        }));
+        setReminders(autoReminders);
+        saveUserReminders(userId, autoReminders);
+      } else {
+        setReminders(saved);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [userId]);
-
-  // Auto-generate reminders from user's own courses if none exist yet
-  React.useEffect(() => {
-    if (courses.length > 0 && reminders.length === 0) {
-      const autoReminders: ReminderConfig[] = courses.map((c) => ({
-        id: generateId("rem"),
-        courseId: c.tempId,
-        courseName: c.name,
-        dayOfWeek: c.dayOfWeek,
-        startTime: c.startTime,
-        room: c.room,
-        minutesBefore: [15, 5],
-        isActive: true,
-        attendanceReminder: true,
-      }));
-      setReminders(autoReminders);
-      saveUserReminders(userId, autoReminders);
-    }
-  }, [courses, reminders.length, userId]);
 
   const toggleReminder = (id: string) => {
     setReminders((prev) => {

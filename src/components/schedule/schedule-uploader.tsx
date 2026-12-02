@@ -52,7 +52,10 @@ export function ScheduleUploader({
   const [hasAIConfig, setHasAIConfig] = React.useState<boolean>(true);
 
   React.useEffect(() => {
-    setHasAIConfig(Boolean(loadUserAIConfig(userId)));
+    const timer = setTimeout(() => {
+      setHasAIConfig(Boolean(loadUserAIConfig(userId)));
+    }, 0);
+    return () => clearTimeout(timer);
   }, [userId]);
 
   const handleFileAccepted = React.useCallback((files: File[]) => {

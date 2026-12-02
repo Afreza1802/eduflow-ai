@@ -139,24 +139,29 @@ export default function DashboardPage() {
   const [now, setNow] = React.useState<Date | null>(null);
 
   React.useEffect(() => {
-    const loadedCourses = loadUserCourses(userId);
-    const loadedReminders = loadUserReminders(userId);
-    const loadedActivities = loadUserActivities(userId);
-    const loadedStats = loadUserStudyStats(userId);
-    const done = isOnboardingDone(userId);
+    const initTimer = setTimeout(() => {
+      const loadedCourses = loadUserCourses(userId);
+      const loadedReminders = loadUserReminders(userId);
+      const loadedActivities = loadUserActivities(userId);
+      const loadedStats = loadUserStudyStats(userId);
+      const done = isOnboardingDone(userId);
 
-    setCourses(loadedCourses);
-    setReminders(loadedReminders);
-    setActivities(loadedActivities);
-    setStudyStats(loadedStats);
-    setShowOnboarding(!done && loadedCourses.length === 0 && loadedActivities.length === 0);
-    setNow(new Date());
+      setCourses(loadedCourses);
+      setReminders(loadedReminders);
+      setActivities(loadedActivities);
+      setStudyStats(loadedStats);
+      setShowOnboarding(!done && loadedCourses.length === 0 && loadedActivities.length === 0);
+      setNow(new Date());
+    }, 0);
 
     const interval = setInterval(() => {
       setNow(new Date());
     }, 1000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initTimer);
+      clearInterval(interval);
+    };
   }, [userId]);
 
   const handleDismissOnboarding = () => {

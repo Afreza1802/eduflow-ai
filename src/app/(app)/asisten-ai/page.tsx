@@ -131,24 +131,27 @@ export default function AsistenAIPage() {
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    setAiConfig(loadUserAIConfig(userId));
-    const loadedConvs = loadUserJson<Conversation[]>(
-      STORAGE_KEYS.CONVERSATIONS,
-      userId,
-      []
-    );
-    setConversations(loadedConvs);
-    setActiveConvId(loadedConvs.length > 0 ? loadedConvs[0].id : null);
-    setMaterials(
-      loadUserJson<UploadedMaterial[]>(STORAGE_KEYS.MATERIALS, userId, [])
-    );
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const mode = params.get("mode");
-      if (mode === "kuis" || mode === "flashcard" || mode === "materi" || mode === "rencana") {
-        setActiveTab(mode);
+    const timer = setTimeout(() => {
+      setAiConfig(loadUserAIConfig(userId));
+      const loadedConvs = loadUserJson<Conversation[]>(
+        STORAGE_KEYS.CONVERSATIONS,
+        userId,
+        []
+      );
+      setConversations(loadedConvs);
+      setActiveConvId(loadedConvs.length > 0 ? loadedConvs[0].id : null);
+      setMaterials(
+        loadUserJson<UploadedMaterial[]>(STORAGE_KEYS.MATERIALS, userId, [])
+      );
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const mode = params.get("mode");
+        if (mode === "kuis" || mode === "flashcard" || mode === "materi" || mode === "rencana") {
+          setActiveTab(mode);
+        }
       }
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [userId]);
 
   const activeConv = conversations.find((c) => c.id === activeConvId);

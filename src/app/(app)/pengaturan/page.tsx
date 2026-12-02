@@ -114,18 +114,21 @@ export default function PengaturanPage() {
   const [hasSavedApiKey, setHasSavedApiKey] = React.useState<boolean>(false);
 
   React.useEffect(() => {
-    const saved = loadUserAIConfig(userId);
-    if (saved) {
-      setAiProvider(saved.provider);
-      setAiModel(saved.model);
-      setAiApiKey(saved.apiKey);
-      setHasSavedApiKey(true);
-    } else {
-      setAiProvider("gemini");
-      setAiModel("gemini-2.0-flash");
-      setAiApiKey("");
-      setHasSavedApiKey(false);
-    }
+    const timer = setTimeout(() => {
+      const saved = loadUserAIConfig(userId);
+      if (saved) {
+        setAiProvider(saved.provider);
+        setAiModel(saved.model);
+        setAiApiKey(saved.apiKey);
+        setHasSavedApiKey(true);
+      } else {
+        setAiProvider("gemini");
+        setAiModel("gemini-2.0-flash");
+        setAiApiKey("");
+        setHasSavedApiKey(false);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [userId]);
 
   const selectedProviderMeta =

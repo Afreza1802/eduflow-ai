@@ -78,16 +78,19 @@ export default function JadwalPage() {
 
   // Load saved courses on mount & handle query params
   React.useEffect(() => {
-    setCourses(loadUserCourses(userId));
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("upload") === "1") {
-        setActiveTab("generator");
-      } else if (params.get("manual") === "1") {
-        setActiveTab("jadwal");
-        setShowManualForm(true);
+    const timer = setTimeout(() => {
+      setCourses(loadUserCourses(userId));
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("upload") === "1") {
+          setActiveTab("generator");
+        } else if (params.get("manual") === "1") {
+          setActiveTab("jadwal");
+          setShowManualForm(true);
+        }
       }
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [userId]);
 
   const handleExtractionComplete = (

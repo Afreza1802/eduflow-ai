@@ -41,8 +41,11 @@ export function TimetableViews({ courses, className }: TimetableViewsProps) {
   const [selectedDay, setSelectedDay] = React.useState<DayOfWeek>(0);
 
   React.useEffect(() => {
-    const jsDay = new Date().getDay();
-    setSelectedDay((jsDay === 0 ? 6 : jsDay - 1) as DayOfWeek);
+    const timer = setTimeout(() => {
+      const jsDay = new Date().getDay();
+      setSelectedDay((jsDay === 0 ? 6 : jsDay - 1) as DayOfWeek);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const getColor = (index: number) =>
@@ -342,9 +345,12 @@ function MonthlyView({
   const [todayDate, setTodayDate] = React.useState<Date | null>(null);
 
   React.useEffect(() => {
-    const d = new Date();
-    setCurrentDate(d);
-    setTodayDate(d);
+    const timer = setTimeout(() => {
+      const d = new Date();
+      setCurrentDate(d);
+      setTodayDate(d);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const year = currentDate.getFullYear();
@@ -555,7 +561,10 @@ function UpcomingView({
   const [now, setNow] = React.useState<Date | null>(null);
 
   React.useEffect(() => {
-    setNow(new Date());
+    const timer = setTimeout(() => {
+      setNow(new Date());
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const jsDay = now ? now.getDay() : 1;

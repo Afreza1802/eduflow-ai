@@ -56,7 +56,10 @@ export default function AdminPage() {
   }, []);
 
   React.useEffect(() => {
-    void fetchUsers();
+    const timer = setTimeout(() => {
+      void fetchUsers();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchUsers]);
 
   const handleToggleRole = async (target: AdminUserRow) => {

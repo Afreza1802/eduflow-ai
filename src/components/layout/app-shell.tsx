@@ -5,8 +5,40 @@ import * as React from "react";
 import { Header } from "@/components/layout/header";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Sidebar } from "@/components/layout/sidebar";
+import { useAppStore } from "@/stores/app-store";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const user = useAppStore((state) => state.user);
+  const setUser = useAppStore((state) => state.setUser);
+  const setProfile = useAppStore((state) => state.setProfile);
+  const setLoading = useAppStore((state) => state.setLoading);
+
+  React.useEffect(() => {
+    if (user) {
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.success || !data.user) return;
+        setUser(data.user);
+        if (data.profile) {
+          setProfile(data.profile);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, setUser, setProfile, setLoading]);
+
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground">
       {/* Desktop Sidebar */}
