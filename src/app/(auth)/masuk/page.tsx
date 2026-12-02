@@ -128,7 +128,7 @@ export default function MasukPage() {
   };
 
   return (
-    <Card className="border-border bg-card shadow-sm">
+    <Card className="border-border/80 bg-card/85 shadow-lg backdrop-blur-md">
       <CardHeader className="space-y-1.5 pb-4 text-center">
         <CardTitle className="text-lg font-semibold tracking-tight">
           Masuk ke Akun Anda
