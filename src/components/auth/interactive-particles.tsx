@@ -21,13 +21,13 @@ const LIGHT_PALETTE = [
   "37, 99, 235",   // Professional Blue
   "13, 148, 136",  // Muted Teal
   "109, 40, 217",  // Restrained Violet
-  "100, 116, 139", // Slate
+  "71, 85, 105",   // Slate
 ];
 
 const DARK_PALETTE = [
-  "96, 165, 250",  // Soft Blue
-  "45, 212, 191",  // Soft Teal
-  "167, 139, 250", // Soft Violet
+  "96, 165, 250",  // Bright Blue
+  "45, 212, 191",  // Bright Teal
+  "167, 139, 250", // Bright Violet
   "148, 163, 184", // Slate
 ];
 
@@ -46,8 +46,12 @@ export function InteractiveParticles() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const isDark = resolvedTheme === "dark";
-    const palette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
+    const detectDark = () =>
+      resolvedTheme === "dark" ||
+      document.documentElement.classList.contains("dark");
+
+    let isDark = detectDark();
+    let palette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -66,7 +70,7 @@ export function InteractiveParticles() {
 
     const createParticles = () => {
       const area = width * height;
-      const count = Math.min(140, Math.max(55, Math.floor(area / 12500)));
+      const count = Math.min(180, Math.max(70, Math.floor(area / 9500)));
       const next: Particle[] = [];
 
       for (let i = 0; i < count; i++) {
@@ -77,13 +81,13 @@ export function InteractiveParticles() {
           y,
           baseX: x,
           baseY: y,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
-          radius: 1.4 + Math.random() * 2.2,
+          vx: 0,
+          vy: 0,
+          radius: 1.8 + Math.random() * 2.4,
           color: palette[i % palette.length],
-          alpha: 0.25 + Math.random() * 0.45,
+          alpha: 0.42 + Math.random() * 0.42,
           phase: Math.random() * Math.PI * 2,
-          speed: 0.008 + Math.random() * 0.012,
+          speed: 0.01 + Math.random() * 0.015,
         });
       }
       particles = next;
@@ -117,18 +121,33 @@ export function InteractiveParticles() {
       pointer.vy = 0;
     };
 
+    const observer = new MutationObserver(() => {
+      const nextDark = detectDark();
+      if (nextDark !== isDark) {
+        isDark = nextDark;
+        palette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
+        particles.forEach((p, idx) => {
+          p.color = palette[idx % palette.length];
+        });
+      }
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerleave", handlePointerLeave);
 
-    const interactionRadius = 180;
-    const connectionRadius = 110;
+    const interactionRadius = 210;
+    const connectionRadius = 115;
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle radial cursor aura
+      // Subtle cursor glow
       if (pointer.active) {
         const aura = ctx.createRadialGradient(
           pointer.x,
@@ -136,16 +155,16 @@ export function InteractiveParticles() {
           0,
           pointer.x,
           pointer.y,
-          interactionRadius * 1.15
+          interactionRadius
         );
         aura.addColorStop(
           0,
-          isDark ? "rgba(59, 130, 246, 0.12)" : "rgba(37, 99, 235, 0.08)"
+          isDark ? "rgba(96, 165, 250, 0.14)" : "rgba(37, 99, 235, 0.08)"
         );
         aura.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, interactionRadius * 1.15, 0, Math.PI * 2);
+        ctx.arc(pointer.x, pointer.y, interactionRadius, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -154,75 +173,66 @@ export function InteractiveParticles() {
 
         if (!prefersReducedMotion) {
           p.phase += p.speed;
-          // Gentle ambient floating around anchor
-          const driftX = Math.cos(p.phase) * 0.22;
-          const driftY = Math.sin(p.phase * 0.9) * 0.22;
+          p.baseX += Math.cos(p.phase) * 0.25;
+          p.baseY += Math.sin(p.phase * 0.9) * 0.25;
 
-          p.baseX += driftX * 0.35;
-          p.baseY += driftY * 0.35;
-
-          // Wrap base anchor smoothly at screen edges
           if (p.baseX < -20) p.baseX = width + 20;
           if (p.baseX > width + 20) p.baseX = -20;
           if (p.baseY < -20) p.baseY = height + 20;
           if (p.baseY > height + 20) p.baseY = -20;
 
-          // Cursor antigravity force (repel + swirl along cursor velocity)
           if (pointer.active) {
             const dx = p.x - pointer.x;
             const dy = p.y - pointer.y;
             const dist = Math.hypot(dx, dy);
 
             if (dist < interactionRadius && dist > 0.001) {
-              const force = (1 - dist / interactionRadius) ** 1.6;
+              const force = (1 - dist / interactionRadius) ** 1.4;
               const nx = dx / dist;
               const ny = dy / dist;
 
-              // Repel outward + subtle tangential swirl
-              p.vx += nx * force * 1.45 - ny * force * 0.35 + pointer.vx * force * 0.04;
-              p.vy += ny * force * 1.45 + nx * force * 0.35 + pointer.vy * force * 0.04;
+              // Strong Antigravity repulsion + fluid swirl with cursor motion
+              p.vx += nx * force * 3.4 - ny * force * 0.55 + pointer.vx * force * 0.08;
+              p.vy += ny * force * 3.4 + nx * force * 0.55 + pointer.vy * force * 0.08;
             }
           }
 
-          // Spring pull back toward drifting anchor
-          p.vx += (p.baseX - p.x) * 0.024;
-          p.vy += (p.baseY - p.y) * 0.024;
+          // Elastic spring back toward ambient anchor
+          p.vx += (p.baseX - p.x) * 0.032;
+          p.vy += (p.baseY - p.y) * 0.032;
 
-          // Smooth damping
-          p.vx *= 0.88;
-          p.vy *= 0.88;
+          p.vx *= 0.86;
+          p.vy *= 0.86;
 
           p.x += p.vx;
           p.y += p.vy;
         }
 
-        // Boost particle visibility near cursor
         let proximityBoost = 0;
         if (pointer.active) {
           const dist = Math.hypot(p.x - pointer.x, p.y - pointer.y);
           if (dist < interactionRadius) {
-            proximityBoost = (1 - dist / interactionRadius) * 0.45;
+            proximityBoost = (1 - dist / interactionRadius) * 0.5;
           }
         }
 
-        const finalAlpha = Math.min(0.95, p.alpha + proximityBoost);
-        const finalRadius = p.radius + proximityBoost * 1.4;
+        const finalAlpha = Math.min(0.98, p.alpha + proximityBoost);
+        const finalRadius = p.radius + proximityBoost * 1.8;
 
         ctx.fillStyle = `rgba(${p.color}, ${finalAlpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, finalRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Delicate connecting lines between nearby particles around cursor
-        if (pointer.active && proximityBoost > 0.05) {
+        if (pointer.active && proximityBoost > 0.06) {
           for (let j = i + 1; j < particles.length; j++) {
             const q = particles[j];
             const distPQ = Math.hypot(p.x - q.x, p.y - q.y);
             if (distPQ < connectionRadius) {
               const lineAlpha =
-                (1 - distPQ / connectionRadius) * proximityBoost * 0.38;
+                (1 - distPQ / connectionRadius) * proximityBoost * 0.45;
               ctx.strokeStyle = `rgba(${p.color}, ${lineAlpha})`;
-              ctx.lineWidth = 0.8;
+              ctx.lineWidth = 0.9;
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(q.x, q.y);
@@ -232,9 +242,8 @@ export function InteractiveParticles() {
         }
       }
 
-      // Decay pointer velocity
-      pointer.vx *= 0.8;
-      pointer.vy *= 0.8;
+      pointer.vx *= 0.78;
+      pointer.vy *= 0.78;
 
       if (!prefersReducedMotion) {
         animationId = window.requestAnimationFrame(render);
@@ -245,6 +254,7 @@ export function InteractiveParticles() {
 
     return () => {
       window.cancelAnimationFrame(animationId);
+      observer.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
