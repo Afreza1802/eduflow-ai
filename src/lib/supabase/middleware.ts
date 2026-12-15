@@ -50,12 +50,19 @@ export async function updateSession(
   });
 
   // Memanggil getUser() untuk memvalidasi token auth dan memperbarui cookie bila perlu
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  return {
-    response: supabaseResponse,
-    user,
-  };
+    return {
+      response: supabaseResponse,
+      user,
+    };
+  } catch {
+    return {
+      response: supabaseResponse,
+      user: null,
+    };
+  }
 }

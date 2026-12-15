@@ -96,6 +96,49 @@ export default function PengaturanPage() {
     profile?.major || ""
   );
 
+  const [currentPassword, setCurrentPassword] = React.useState("");
+  const [newPassword, setNewPassword] = React.useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = React.useState("");
+  const [isUpdatingPassword, setIsUpdatingPassword] = React.useState(false);
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword || !newPassword || !confirmNewPassword) {
+      toast.error("Semua kolom kata sandi wajib diisi.");
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast.error("Kata sandi baru minimal harus 8 karakter.");
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      toast.error("Konfirmasi kata sandi baru tidak cocok.");
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "Gagal memperbarui kata sandi.");
+        return;
+      }
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+      toast.success("Kata sandi berhasil diperbarui.");
+    } catch {
+      toast.error("Terjadi kesalahan saat memperbarui kata sandi.");
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
   const [notifInApp, setNotifInApp] = React.useState(true);
   const [notifClass, setNotifClass] = React.useState(true);
   const [notifDeadline, setNotifDeadline] = React.useState(true);
@@ -108,7 +151,7 @@ export default function PengaturanPage() {
   // BYOK AI Provider & API Key state (scoped to current user)
   const userId = user?.id ?? null;
   const [aiProvider, setAiProvider] = React.useState<UserAIProvider>("gemini");
-  const [aiModel, setAiModel] = React.useState<string>("gemini-2.0-flash");
+  const [aiModel, setAiModel] = React.useState<string>("gemini-3.5-flash-lite");
   const [aiApiKey, setAiApiKey] = React.useState<string>("");
   const [showApiKey, setShowApiKey] = React.useState<boolean>(false);
   const [hasSavedApiKey, setHasSavedApiKey] = React.useState<boolean>(false);
@@ -123,7 +166,7 @@ export default function PengaturanPage() {
         setHasSavedApiKey(true);
       } else {
         setAiProvider("gemini");
-        setAiModel("gemini-2.0-flash");
+        setAiModel("gemini-3.5-flash-lite");
         setAiApiKey("");
         setHasSavedApiKey(false);
       }
@@ -253,6 +296,58 @@ export default function PengaturanPage() {
             <div className="flex justify-end">
               <Button type="submit" size="sm">
                 Simpan Profil
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Section 1b: Keamanan Akun / Ubah Kata Sandi */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle>Keamanan Akun</CardTitle>
+              <CardDescription>
+                Ubah kata sandi akun Anda secara berkala untuk menjaga keamanan
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleChangePassword} className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Input
+                label="Kata Sandi Saat Ini"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="••••••••"
+                autoComplete="current-password"
+              />
+              <Input
+                label="Kata Sandi Baru"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Minimal 8 karakter"
+                autoComplete="new-password"
+              />
+              <Input
+                label="Konfirmasi Kata Sandi Baru"
+                type="password"
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                placeholder="Ulangi kata sandi baru"
+                autoComplete="new-password"
+              />
+            </div>
+            <div className="flex justify-end">
+              <Button type="submit" size="sm" loading={isUpdatingPassword}>
+                Ubah Kata Sandi
               </Button>
             </div>
           </form>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthenticatedUser } from "@/lib/auth-session";
 import {
   extractScheduleFromImage,
   detectScheduleConflicts,
@@ -15,6 +16,14 @@ const ALLOWED_TYPES = [
 ];
 
 export async function POST(request: NextRequest) {
+  const user = await getAuthenticatedUser(request);
+  if (!user) {
+    return NextResponse.json(
+      { success: false, error: "Silakan masuk terlebih dahulu untuk mengekstrak jadwal." },
+      { status: 401 }
+    );
+  }
+
   try {
     const contentType = request.headers.get("content-type") ?? "";
 

@@ -189,13 +189,7 @@ export default function AsistenAIPage() {
 
   const sendMessage = async () => {
     if (!input.trim() || isLoading) return;
-    const activeConfig = loadUserAIConfig(userId);
-    if (!activeConfig) {
-      toast.error(
-        "API key AI Anda belum diatur. Silakan atur di halaman Pengaturan terlebih dahulu."
-      );
-      return;
-    }
+    const activeConfig = loadUserAIConfig(userId) ?? undefined;
 
     let convId = activeConvId;
     let nextConversations = [...conversations];
@@ -317,13 +311,7 @@ export default function AsistenAIPage() {
   };
 
   const runStudyTool = async (action: "flashcards" | "quiz" | "study_plan") => {
-    const activeConfig = loadUserAIConfig(userId);
-    if (!activeConfig) {
-      toast.error(
-        "API key AI Anda belum diatur. Silakan atur di halaman Pengaturan terlebih dahulu."
-      );
-      return;
-    }
+    const activeConfig = loadUserAIConfig(userId) ?? undefined;
     const topic = toolTopic.trim() || selectedMaterial?.name || "";
     if (!topic) {
       toast.error("Masukkan topik atau unggah materi belajar terlebih dahulu.");
@@ -443,27 +431,6 @@ export default function AsistenAIPage() {
         </div>
       </div>
 
-      {!aiConfig && (
-        <Card className="border-warning/40 bg-warning-soft/40">
-          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
-              <div>
-                <p className="text-sm font-medium text-foreground">
-                  API Key AI Belum Diatur
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Pilih provider AI (Gemini, ChatGPT, Claude, Groq, atau OpenRouter) dan masukkan API key pribadi Anda di Pengaturan untuk mulai menggunakan Asisten AI.
-                </p>
-              </div>
-            </div>
-            <Button asChild variant="ai" size="sm" className="shrink-0">
-              <Link href="/pengaturan#ai">Atur API Key</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="w-full justify-start overflow-x-auto sm:w-auto">
           <TabsTrigger value="chat">
@@ -490,9 +457,9 @@ export default function AsistenAIPage() {
 
         {/* TAB 1: CHAT AI */}
         <TabsContent value="chat" className="mt-4">
-          <div className="flex h-[calc(100vh-15rem)] flex-col gap-4 lg:flex-row">
-            <div className="w-full shrink-0 lg:w-64">
-              <Card className="h-full">
+          <div className="flex h-[calc(100dvh-17rem)] min-h-[360px] flex-col gap-4 overflow-hidden lg:flex-row">
+            <div className="w-full shrink-0 lg:h-full lg:w-64">
+              <Card className="flex flex-col lg:h-full">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm">Percakapan</CardTitle>
@@ -538,8 +505,8 @@ export default function AsistenAIPage() {
               </Card>
             </div>
 
-            <div className="flex flex-1 flex-col">
-              <Card className="flex flex-1 flex-col overflow-hidden">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-4 py-2">
                   <span className="text-xs font-medium text-muted-foreground">Mode Belajar:</span>
                   {(
@@ -563,7 +530,7 @@ export default function AsistenAIPage() {
                   ))}
                 </div>
 
-                <CardContent className="flex-1 overflow-y-auto p-4">
+                <CardContent className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
                   {!activeConv || activeConv.messages.length === 0 ? (
                     <div className="flex h-full flex-col items-center justify-center gap-5 py-6">
                       <div className="rounded-xl bg-ai-soft p-3.5 text-ai">

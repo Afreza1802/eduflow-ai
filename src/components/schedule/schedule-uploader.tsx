@@ -101,14 +101,6 @@ export function ScheduleUploader({
     if (!selectedFile) return;
 
     const aiConfig = loadUserAIConfig(userId);
-    if (!aiConfig) {
-      const msg =
-        "API key AI Anda belum diatur. Silakan atur provider dan API key di halaman Pengaturan terlebih dahulu.";
-      setErrorMessage(msg);
-      setState("error");
-      toast.error(msg);
-      return;
-    }
 
     setState("uploading");
     setProgress(0);
@@ -122,9 +114,11 @@ export function ScheduleUploader({
     try {
       const formData = new FormData();
       formData.append("file", selectedFile);
-      formData.append("aiProvider", aiConfig.provider);
-      formData.append("aiApiKey", aiConfig.apiKey);
-      formData.append("aiModel", aiConfig.model);
+      if (aiConfig) {
+        formData.append("aiProvider", aiConfig.provider);
+        formData.append("aiApiKey", aiConfig.apiKey);
+        formData.append("aiModel", aiConfig.model);
+      }
 
       const res = await fetch("/api/schedule/extract", {
         method: "POST",

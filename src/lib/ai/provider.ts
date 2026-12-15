@@ -47,14 +47,24 @@ function resolveAuth(auth?: AIAuthConfig): {
   apiKey: string;
   model?: string;
 } {
-  const apiKey = auth?.apiKey?.trim();
+  const userKey = auth?.apiKey?.trim();
+  const envKey = process.env.AI_API_KEY?.trim();
+  const apiKey = userKey || envKey;
   if (!apiKey) {
     throw new Error(
-      "API key AI Anda belum diatur. Silakan pilih provider dan masukkan API key Anda di halaman Pengaturan."
+      "API key AI belum diatur. Silakan isi AI_API_KEY di .env.local atau masukkan API key Anda di halaman Pengaturan."
     );
   }
-  const provider: AIProvider = auth?.provider ?? "gemini";
-  return { provider, apiKey, model: auth?.model?.trim() || undefined };
+  const provider: AIProvider =
+    (userKey
+      ? auth?.provider
+      : auth?.provider ?? (process.env.AI_PROVIDER as AIProvider | undefined)) ??
+    "gemini";
+  const model =
+    (userKey
+      ? auth?.model?.trim()
+      : auth?.model?.trim() || process.env.AI_MODEL?.trim()) || undefined;
+  return { provider, apiKey, model };
 }
 
 async function sleep(ms: number) {
@@ -88,47 +98,103 @@ async function withRetry<T>(
 // Google Gemini
 // ---------------------------------------------------------------------------
 
+const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+
+function extractInteractionsText(data: Record<string, unknown>): string {
+  const steps = Array.isArray(data?.steps) ? data.steps : [];
+  for (let i = steps.length - 1; i >= 0; i--) {
+    const step = steps[i] as {
+      type?: string;
+      content?: Array<{ type?: string; text?: string }>;
+    };
+    if (step?.type === "model_output" && Array.isArray(step.content)) {
+      const texts = step.content
+        .filter((c) => c?.type === "text" && typeof c.text === "string")
+        .map((c) => c.text as string);
+      if (texts.length > 0) return texts.join("\n");
+    }
+  }
+  const outputs = Array.isArray(data?.outputs) ? data.outputs : [];
+  const lastOut = outputs[outputs.length - 1] as { text?: string } | undefined;
+  return lastOut?.text ?? "";
+}
+
 async function geminiGenerateText(
   options: AIGenerateOptions,
   apiKey: string,
-  model = "gemini-2.0-flash"
+  model = GEMINI_DEFAULT_MODEL
 ): Promise<AIResponse> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const candidates = Array.from(
+    new Set([model, ...GEMINI_FALLBACK_MODELS])
+  );
 
-  const contents: Array<Record<string, unknown>> = [];
-  if (options.systemPrompt) {
-    contents.push({ role: "user", parts: [{ text: options.systemPrompt }] });
-    contents.push({ role: "model", parts: [{ text: "Dipahami." }] });
+  let lastError: Error | undefined;
+
+  for (const candidateModel of candidates) {
+    try {
+      const res = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/interactions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify({
+            model: candidateModel,
+            ...(options.systemPrompt
+              ? { system_instruction: options.systemPrompt }
+              : {}),
+            input: options.prompt,
+            generation_config: {
+              temperature: options.temperature ?? 0.3,
+              max_output_tokens: options.maxTokens ?? 4096,
+            },
+          }),
+          signal: AbortSignal.timeout(20000),
+        }
+      );
+
+      if (!res.ok) {
+        const errorBody = await res.text();
+        const err = new Error(`Gemini API error ${res.status}: ${errorBody}`);
+        // Try next fallback model on 404/503/429
+        if (res.status === 404 || res.status === 503 || res.status === 429) {
+          lastError = err;
+          continue;
+        }
+        throw err;
+      }
+
+      const data = (await res.json()) as Record<string, unknown>;
+      const text = extractInteractionsText(data);
+      const usage = data?.usage as { total_tokens?: number } | undefined;
+      return {
+        text,
+        tokensUsed: usage?.total_tokens,
+        model: candidateModel,
+      };
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error(String(err));
+      const isTimeoutOrTransient =
+        lastError.name === "TimeoutError" ||
+        lastError.message.includes("timeout") ||
+        lastError.message.includes("503") ||
+        lastError.message.includes("404");
+      if (!isTimeoutOrTransient) {
+        throw lastError;
+      }
+    }
   }
-  contents.push({ role: "user", parts: [{ text: options.prompt }] });
 
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents,
-      generationConfig: {
-        temperature: options.temperature ?? 0.3,
-        maxOutputTokens: options.maxTokens ?? 4096,
-      },
-    }),
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    throw new Error(`Gemini API error ${res.status}: ${errorBody}`);
-  }
-
-  const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-  const tokensUsed = data?.usageMetadata?.totalTokenCount;
-  return { text, tokensUsed, model };
+  throw lastError ?? new Error("Semua model Gemini sedang sibuk. Coba lagi.");
 }
 
 async function geminiGenerateVision(
   options: AIVisionOptions,
   apiKey: string,
-  model = "gemini-2.0-flash"
+  model = GEMINI_DEFAULT_MODEL
 ): Promise<AIResponse> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
@@ -163,6 +229,7 @@ async function geminiGenerateVision(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ contents, generationConfig }),
+    signal: AbortSignal.timeout(25000),
   });
 
   if (!res.ok) {

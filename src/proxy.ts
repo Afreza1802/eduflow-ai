@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { verifySessionTokenEdge } from "@/lib/session-token";
 import { updateSession } from "@/lib/supabase/middleware";
 
 const PROTECTED_ROUTES = [
@@ -30,35 +31,42 @@ function createRedirectWithCookies(
   return redirectResponse;
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  const token = request.cookies.get("eduflow_session")?.value;
+  const localSession = await verifySessionTokenEdge(token);
+
   const isSupabaseConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
 
-  // If Supabase is not configured yet, allow demo access to app routes
-  if (!isSupabaseConfigured) {
-    return NextResponse.next();
+  let response = NextResponse.next({ request });
+  let supabaseUser = null;
+
+  if (isSupabaseConfigured) {
+    const sessionResult = await updateSession(request);
+    response = sessionResult.response;
+    supabaseUser = sessionResult.user;
   }
 
-  const { response, user } = await updateSession(request);
+  const isAuthenticated = Boolean(supabaseUser || localSession);
   const { pathname } = request.nextUrl;
 
   const isProtectedRoute = matchesRoutePrefix(pathname, PROTECTED_ROUTES);
   const isAuthRoute = matchesRoutePrefix(pathname, AUTH_ROUTES);
 
-  if (isProtectedRoute && !user) {
+  if (isProtectedRoute && !isAuthenticated) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/masuk";
     loginUrl.searchParams.set("redirectTo", pathname);
     return createRedirectWithCookies(loginUrl, response);
   }
 
-  if (isAuthRoute && user) {
-    const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/dashboard";
-    dashboardUrl.search = "";
-    return createRedirectWithCookies(dashboardUrl, response);
+  if (isAuthRoute && isAuthenticated) {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = localSession?.role === "admin" ? "/admin" : "/dashboard";
+    targetUrl.search = "";
+    return createRedirectWithCookies(targetUrl, response);
   }
 
   return response;

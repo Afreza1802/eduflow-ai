@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowLeft, CheckCircle2, KeyRound, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
 
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -41,31 +40,29 @@ export default function LupaPasswordPage() {
     setIsSubmitting(true);
 
     try {
-      const supabase = createClient();
-      const appUrl =
-        process.env.NEXT_PUBLIC_APP_URL ||
-        (typeof window !== "undefined" ? window.location.origin : "");
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmedEmail }),
+      });
+      const data = await res.json();
 
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-        trimmedEmail,
-        {
-          redirectTo: appUrl ? `${appUrl}/pengaturan` : undefined,
-        }
-      );
-
-      if (resetError) {
-        toast.error("Gagal mengirim link reset", {
+      if (!res.ok || !data.success) {
+        toast.error("Gagal mengirim permintaan reset", {
           description:
-            resetError.message ||
+            data.error ||
             "Pastikan email terdaftar dan coba beberapa saat lagi.",
         });
         return;
       }
 
       setIsSent(true);
-      toast.success("Link reset terkirim!", {
-        description: "Silakan periksa kotak masuk email Anda.",
-      });
+      toast.success(
+        data.mode === "local" ? "Instruksi Reset" : "Link reset terkirim!",
+        {
+          description: data.message,
+        }
+      );
     } catch (err) {
       toast.error("Terjadi kesalahan", {
         description:

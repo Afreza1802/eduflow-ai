@@ -1,5 +1,10 @@
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 import type { UserRole } from "@/lib/types";
+import type { SessionPayload } from "@/lib/session-token";
+
+export type { SessionPayload };
 
 export interface LocalAccount {
   id: string;
@@ -10,50 +15,93 @@ export interface LocalAccount {
   createdAt: string;
 }
 
-export interface SessionPayload {
-  id: string;
-  email: string;
-  fullName: string;
-  role: UserRole;
-  exp: number;
-}
-
 const SESSION_SECRET =
   process.env.AUTH_SECRET || "eduflow-local-dev-secret-change-in-production";
 
+const ACCOUNTS_FILE = path.join(process.cwd(), ".eduflow-accounts.json");
+
 function hashPassword(password: string): string {
-  return crypto.createHash("sha256").update(password).digest("hex");
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `scrypt$${salt}$${derived}`;
 }
 
-// In-memory store for local/demo mode (persists per server process)
+function verifyPassword(password: string, storedHash: string): boolean {
+  if (storedHash.startsWith("scrypt$")) {
+    const [, salt, expectedHex] = storedHash.split("$");
+    if (!salt || !expectedHex) return false;
+    const derived = crypto.scryptSync(password, salt, 64);
+    const expected = Buffer.from(expectedHex, "hex");
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  }
+  // Backward compatibility for legacy SHA-256 hashes
+  const legacyHash = crypto.createHash("sha256").update(password).digest("hex");
+  return storedHash === legacyHash;
+}
+
+// In-memory store for local/demo mode (persists per server process + disk file)
 const globalForAuth = globalThis as unknown as {
   eduflowAccounts?: Map<string, LocalAccount>;
 };
 
-function getAccountStore(): Map<string, LocalAccount> {
-  if (!globalForAuth.eduflowAccounts) {
-    const store = new Map<string, LocalAccount>();
+function saveAccountsToDisk(store: Map<string, LocalAccount>): void {
+  try {
+    const entries = Array.from(store.values());
+    fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify(entries, null, 2), "utf-8");
+  } catch {
+    // Ignore write errors in read-only serverless environments
+  }
+}
 
-    const adminEmail = (process.env.ADMIN_EMAIL || "admin@eduflow.id").toLowerCase();
-    const adminPassword = process.env.ADMIN_PASSWORD || "AdminEduFlow2026";
+function getDefaultAccounts(): LocalAccount[] {
+  const adminEmail = (process.env.ADMIN_EMAIL || "admin@eduflow.id").toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || "AdminEduFlow2026";
+  const now = new Date().toISOString();
 
-    store.set(adminEmail, {
+  return [
+    {
       id: "admin-1",
       email: adminEmail,
       fullName: "Administrator EduFlow",
       passwordHash: hashPassword(adminPassword),
       role: "admin",
-      createdAt: new Date().toISOString(),
-    });
-
-    store.set("mahasiswa@eduflow.id", {
+      createdAt: now,
+    },
+    {
       id: "user-1",
       email: "mahasiswa@eduflow.id",
       fullName: "Mahasiswa Demo",
       passwordHash: hashPassword("Mahasiswa2026!"),
       role: "user",
-      createdAt: new Date().toISOString(),
-    });
+      createdAt: now,
+    },
+  ];
+}
+
+function getAccountStore(): Map<string, LocalAccount> {
+  if (!globalForAuth.eduflowAccounts) {
+    const store = new Map<string, LocalAccount>();
+
+    for (const acc of getDefaultAccounts()) {
+      store.set(acc.email.toLowerCase(), acc);
+    }
+
+    try {
+      if (fs.existsSync(ACCOUNTS_FILE)) {
+        const raw = fs.readFileSync(ACCOUNTS_FILE, "utf-8");
+        const parsed = JSON.parse(raw) as LocalAccount[];
+        if (Array.isArray(parsed)) {
+          for (const acc of parsed) {
+            if (acc && typeof acc.email === "string") {
+              store.set(acc.email.toLowerCase(), acc);
+            }
+          }
+        }
+      }
+    } catch {
+      // Ignore read/parse errors and rely on defaults
+    }
 
     globalForAuth.eduflowAccounts = store;
   }
@@ -75,7 +123,7 @@ export function authenticateLocalUser(
   ) {
     return account;
   }
-  if (account.passwordHash !== hashPassword(password)) return null;
+  if (!verifyPassword(password, account.passwordHash)) return null;
   return account;
 }
 
@@ -102,6 +150,7 @@ export function registerLocalUser(
   };
 
   store.set(normalizedEmail, newAccount);
+  saveAccountsToDisk(store);
   return { account: newAccount };
 }
 
@@ -118,8 +167,65 @@ export function updateLocalAccountRole(
   const account = store.get(email.toLowerCase());
   if (!account) return null;
   account.role = role;
+  saveAccountsToDisk(store);
   const { passwordHash: _pw, ...rest } = account;
   return rest;
+}
+
+export function createLocalAccountByAdmin(params: {
+  email: string;
+  password: string;
+  fullName: string;
+  role: UserRole;
+}): { account?: Omit<LocalAccount, "passwordHash">; error?: string } {
+  const store = getAccountStore();
+  const normalizedEmail = params.email.trim().toLowerCase();
+
+  if (store.has(normalizedEmail)) {
+    return { error: "Email ini sudah terdaftar." };
+  }
+
+  const newAccount: LocalAccount = {
+    id: `${params.role}-${Date.now()}`,
+    email: normalizedEmail,
+    fullName: params.fullName.trim() || normalizedEmail.split("@")[0],
+    passwordHash: hashPassword(params.password),
+    role: params.role,
+    createdAt: new Date().toISOString(),
+  };
+
+  store.set(normalizedEmail, newAccount);
+  saveAccountsToDisk(store);
+  const { passwordHash: _pw, ...rest } = newAccount;
+  return { account: rest };
+}
+
+export function updateLocalPassword(
+  email: string,
+  newPassword: string
+): boolean {
+  const store = getAccountStore();
+  const account = store.get(email.trim().toLowerCase());
+  if (!account) return false;
+  account.passwordHash = hashPassword(newPassword);
+  saveAccountsToDisk(store);
+  return true;
+}
+
+export function verifyLocalAccountPassword(
+  email: string,
+  password: string
+): boolean {
+  return Boolean(authenticateLocalUser(email, password));
+}
+
+export function deleteLocalAccount(email: string): boolean {
+  const store = getAccountStore();
+  const deleted = store.delete(email.trim().toLowerCase());
+  if (deleted) {
+    saveAccountsToDisk(store);
+  }
+  return deleted;
 }
 
 export function signSessionToken(payload: Omit<SessionPayload, "exp">): string {

@@ -14,12 +14,13 @@ export async function GET(request: NextRequest) {
     );
 
     if (isSupabaseConfigured) {
-      const supabase = await createClient();
-      const {
-        data: { user: sbUser },
-      } = await supabase.auth.getUser();
+      try {
+        const supabase = await createClient();
+        const {
+          data: { user: sbUser },
+        } = await supabase.auth.getUser();
 
-      if (sbUser) {
+        if (sbUser) {
         const adminEmail = (
           process.env.ADMIN_EMAIL || "admin@eduflow.id"
         ).toLowerCase();
@@ -76,6 +77,9 @@ export async function GET(request: NextRequest) {
               }
             : null,
         });
+        }
+      } catch (sbErr) {
+        console.warn("[Auth Me API] Supabase unreachable, falling back to local session:", sbErr);
       }
     }
 

@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthenticatedUser } from "@/lib/auth-session";
 import { generateText, type AIAuthConfig } from "@/lib/ai/provider";
 
 type ToolAction = "flashcards" | "quiz" | "study_plan" | "summarize";
 
 export async function POST(request: NextRequest) {
+  const user = await getAuthenticatedUser(request);
+  if (!user) {
+    return NextResponse.json(
+      { success: false, error: "Silakan masuk terlebih dahulu untuk menggunakan Study Tools AI." },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await request.json();
     const {
@@ -43,12 +52,12 @@ export async function POST(request: NextRequest) {
 
     const contextLabel = topic?.trim() || "Materi Terunggah";
 
-    if (!aiConfig?.apiKey?.trim()) {
+    if (!aiConfig?.apiKey?.trim() && !process.env.AI_API_KEY?.trim()) {
       return NextResponse.json(
         {
           success: false,
           error:
-            "API key AI Anda belum diatur. Silakan pilih provider dan masukkan API key Anda di halaman Pengaturan.",
+            "API key AI belum diatur. Silakan isi AI_API_KEY di .env.local atau masukkan API key Anda di halaman Pengaturan.",
         },
         { status: 400 }
       );

@@ -121,6 +121,18 @@ export function useAuth() {
     const initAuth = async () => {
       setLoading(true);
       try {
+        const res = await fetch("/api/auth/me");
+        if (!active) return;
+
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload?.success && payload.user) {
+            setUser(payload.user);
+            setProfile(payload.profile ?? null);
+            return;
+          }
+        }
+
         const supabase = createClient();
         const {
           data: { user: currentUser },
@@ -134,22 +146,6 @@ export function useAuth() {
         } else {
           clearAuth();
         }
-
-        const {
-          data: { subscription },
-        } = supabase.auth.onAuthStateChange(async (_event, session) => {
-          if (!active) return;
-
-          if (session?.user) {
-            setUser(mapSupabaseUser(session.user));
-            await fetchProfile(session.user.id);
-            setLoading(false);
-          } else {
-            clearAuth();
-          }
-        });
-
-        unsubscribe = () => subscription.unsubscribe();
       } catch {
         if (active) {
           clearAuth();
@@ -167,30 +163,28 @@ export function useAuth() {
       active = false;
       unsubscribe?.();
     };
-  }, [clearAuth, fetchProfile, setLoading, setUser]);
+  }, [clearAuth, fetchProfile, setLoading, setProfile, setUser]);
 
   const signIn = React.useCallback(
     async (email: string, password: string): Promise<AuthActionResult<User>> => {
       try {
-        const supabase = createClient();
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), password }),
         });
+        const data = await res.json();
 
-        if (error) {
-          return { data: null, error: new Error(error.message) };
+        if (!res.ok || !data.success || !data.user) {
+          return {
+            data: null,
+            error: new Error(data.error || "Email atau kata sandi salah."),
+          };
         }
 
-        if (data.user) {
-          const mappedUser = mapSupabaseUser(data.user);
-          setUser(mappedUser);
-          await fetchProfile(data.user.id);
-          setLoading(false);
-          return { data: mappedUser, error: null };
-        }
-
-        return { data: null, error: null };
+        setUser(data.user);
+        setLoading(false);
+        return { data: data.user, error: null };
       } catch (err) {
         return {
           data: null,
@@ -201,7 +195,7 @@ export function useAuth() {
         };
       }
     },
-    [fetchProfile, setLoading, setUser]
+    [setLoading, setUser]
   );
 
   const signUp = React.useCallback(
@@ -211,37 +205,33 @@ export function useAuth() {
       fullName: string
     ): Promise<AuthActionResult<{ user: User | null; needsEmailConfirmation: boolean }>> => {
       try {
-        const supabase = createClient();
-        const appUrl =
-          process.env.NEXT_PUBLIC_APP_URL ||
-          (typeof window !== "undefined" ? window.location.origin : "");
-
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            data: {
-              full_name: fullName.trim(),
-            },
-            emailRedirectTo: appUrl ? `${appUrl}/dashboard` : undefined,
-          },
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: email.trim(),
+            password,
+            fullName: fullName.trim(),
+          }),
         });
+        const data = await res.json();
 
-        if (error) {
-          return { data: null, error: new Error(error.message) };
+        if (!res.ok || !data.success) {
+          return {
+            data: null,
+            error: new Error(data.error || "Gagal mendaftarkan akun baru."),
+          };
         }
 
-        const mappedUser = data.user ? mapSupabaseUser(data.user) : null;
-        if (data.session && mappedUser) {
-          setUser(mappedUser);
-          await fetchProfile(mappedUser.id);
+        if (!data.needsConfirmation && data.user) {
+          setUser(data.user);
           setLoading(false);
         }
 
         return {
           data: {
-            user: mappedUser,
-            needsEmailConfirmation: !data.session,
+            user: data.user ?? null,
+            needsEmailConfirmation: Boolean(data.needsConfirmation),
           },
           error: null,
         };
@@ -255,20 +245,15 @@ export function useAuth() {
         };
       }
     },
-    [fetchProfile, setLoading, setUser]
+    [setLoading, setUser]
   );
 
   const signOut = React.useCallback(async (): Promise<AuthActionResult<null>> => {
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signOut();
+      await fetch("/api/auth/logout", { method: "POST" });
       clearAuth();
       router.push("/masuk");
       router.refresh();
-
-      if (error) {
-        return { data: null, error: new Error(error.message) };
-      }
       return { data: null, error: null };
     } catch (err) {
       clearAuth();
@@ -285,20 +270,18 @@ export function useAuth() {
   const resetPassword = React.useCallback(
     async (email: string): Promise<AuthActionResult<null>> => {
       try {
-        const supabase = createClient();
-        const appUrl =
-          process.env.NEXT_PUBLIC_APP_URL ||
-          (typeof window !== "undefined" ? window.location.origin : "");
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim() }),
+        });
+        const data = await res.json();
 
-        const { error } = await supabase.auth.resetPasswordForEmail(
-          email.trim(),
-          {
-            redirectTo: appUrl ? `${appUrl}/pengaturan` : undefined,
-          }
-        );
-
-        if (error) {
-          return { data: null, error: new Error(error.message) };
+        if (!res.ok || !data.success) {
+          return {
+            data: null,
+            error: new Error(data.error || "Gagal mengirim tautan reset kata sandi."),
+          };
         }
         return { data: null, error: null };
       } catch (err) {

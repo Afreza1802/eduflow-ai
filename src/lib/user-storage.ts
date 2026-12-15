@@ -101,13 +101,13 @@ export const AI_PROVIDER_OPTIONS: {
   {
     id: "gemini",
     name: "Google Gemini",
-    description: "Gemini 2.0 / 2.5 Flash — mendukung chat & ekstraksi gambar KRS",
+    description: "Gemini 3.5 / 3.1 Flash-Lite — cepat & mendukung ekstraksi gambar KRS",
     placeholder: "AIza... atau AQ...",
-    defaultModel: "gemini-2.0-flash",
+    defaultModel: "gemini-3.5-flash-lite",
     models: [
-      { id: "gemini-2.0-flash", label: "Gemini 2.0 Flash" },
-      { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
-      { id: "gemini-2.5-pro", label: "Gemini 2.5 Pro" },
+      { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite (Cepat)" },
+      { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash-Lite" },
+      { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
     ],
   },
   {
