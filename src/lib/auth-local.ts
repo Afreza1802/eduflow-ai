@@ -154,9 +154,19 @@ export function registerLocalUser(
   return { account: newAccount };
 }
 
+function toPublicAccount(account: LocalAccount): Omit<LocalAccount, "passwordHash"> {
+  return {
+    id: account.id,
+    email: account.email,
+    fullName: account.fullName,
+    role: account.role,
+    createdAt: account.createdAt,
+  };
+}
+
 export function listLocalAccounts(): Array<Omit<LocalAccount, "passwordHash">> {
   const store = getAccountStore();
-  return Array.from(store.values()).map(({ passwordHash: _pw, ...rest }) => rest);
+  return Array.from(store.values()).map(toPublicAccount);
 }
 
 export function updateLocalAccountRole(
@@ -168,8 +178,7 @@ export function updateLocalAccountRole(
   if (!account) return null;
   account.role = role;
   saveAccountsToDisk(store);
-  const { passwordHash: _pw, ...rest } = account;
-  return rest;
+  return toPublicAccount(account);
 }
 
 export function createLocalAccountByAdmin(params: {
@@ -196,8 +205,7 @@ export function createLocalAccountByAdmin(params: {
 
   store.set(normalizedEmail, newAccount);
   saveAccountsToDisk(store);
-  const { passwordHash: _pw, ...rest } = newAccount;
-  return { account: rest };
+  return { account: toPublicAccount(newAccount) };
 }
 
 export function updateLocalPassword(
